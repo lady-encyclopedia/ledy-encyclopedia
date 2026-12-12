@@ -9,6 +9,13 @@
 <meta property="og:url" content="https://ledy-encyclopedia.netlify.app/">
 <meta property="og:image" content="https://ledy-encyclopedia.netlify.app/og.jpg">
 <meta name="theme-color" content="#1F161B">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Энциклопедия">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>:root{--ink:#3A2530;--ink2:#6E5562;--bur:#7A1F3D;--bur2:#9B3358;--dark:#1F161B;--powder:#EFE3E3;--milk:#FBF7F5;--pearl:#F4ECEE;--pink:#E7C3CF;--lil:#B9A7D6;--blue:#A9BCD6;--sage:#A8BFA4;--r:22px;
@@ -181,6 +188,8 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:90}
 @media print{header.top,.months,.path,.mom,footer,.hero,.sheet .x,.btn,.modal .intro{display:none!important}.modal{position:static;display:block;background:none}.sheet{max-height:none;box-shadow:none}}
 
 @media(max-width:560px){.brand h1{font-size:27px}.brand img{width:50px}.sheet h3{font-size:25px;line-height:1.1}}
+.phone{padding:10px 16px;border-radius:999px;background:rgba(239,227,227,.14);color:var(--powder);font-weight:800;font-size:15px}
+@media(display-mode:standalone){.phone{display:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <radialGradient id="skinG" cx="42%" cy="35%" r="75%"><stop offset="0" stop-color="#FCEAE2"/><stop offset="1" stop-color="#EBC4B6"/></radialGradient>
@@ -196,6 +205,7 @@ canvas#conf{position:fixed;inset:0;pointer-events:none;z-index:90}
 <div class="toolbar">
 <div class="seg who"><button data-v="g">👧 Я девочка</button><button data-v="m">👦 Я мальчик</button></div>
 <div class="seg age"><button data-v="a">4–7</button><button data-v="b">8–11</button><button data-v="c">12–15</button></div>
+<button class="phone" id="inst">📲 На телефон</button>
 <label class="search"><input id="q" type="search" placeholder="Найти идею: осанка, комплимент, стол…" autocomplete="off"></label>
 </div></div></header>
 <div class="wrap">
@@ -638,6 +648,16 @@ const hl=s=>esc(s).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g
 $("#main").style.display="none";r.innerHTML=`<p><b>Найдено: ${out.length}</b> по слову «${esc(q)}» ${out.length?"":"— попробуй другое слово: этикет, осанка, комплимент, стиль…"}</p>`+out.map((o,j)=>`<button class="res" data-j="${j}"><span class="chip ${o.x.d}">${DIRS[o.x.d][0]} ${DIRS[o.x.d][1]}</span> <b>${o.x.ic} ${esc(o.x.title)}</b><small>${o.m.name} · ${AGES[o.a]}</small><small>…${hl(o.snip)}…</small></button>`).join("");
 $$(".res",r).forEach(b=>b.onclick=()=>{const o=out[+b.dataset.j];S.m=o.m.id;S.age=o.a;save();$("#q").value="";r.innerHTML="";$("#main").style.display="";render();openMission(o.m,o.a,o.i,1)})}
 
+
+/* ---------- install as app ---------- */
+let DP=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();DP=e});
+$("#inst").onclick=()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);const sh=$("#sheet");
+sh.innerHTML=`<button class="x" id="xx">×</button><h3>📲 Журнал на телефоне</h3><p class="intro">Поставьте значок на экран, и журнал будет открываться как приложение. Бесплатно, ничего скачивать не нужно.</p>`+(DP?`<button class="btn" id="dp">Установить сейчас</button>`:"")+
+`<div class="box"><b>iPhone (Safari)</b><ol class="steps"><li>Откройте сайт в Safari.</li><li>Нажмите «Поделиться» внизу (квадрат со стрелкой ⬆️).</li><li>Выберите «На экран Домой» → «Добавить».</li></ol></div>
+<div class="box"><b>Android (Chrome)</b><ol class="steps"><li>Откройте сайт в Chrome.</li><li>Нажмите ⋮ справа вверху.</li><li>Выберите «Добавить на главный экран» или «Установить приложение».</li></ol></div>
+<p class="note">Открыли ссылку из Instagram или Telegram? Сначала нажмите ⋯ или ⋮ → «Открыть в браузере».</p><p class="note">Прогресс ребёнка сохраняется на этом телефоне. Новый выпуск появляется сам 1-го числа.</p>`;
+$("#xx").onclick=close;$("#modal").classList.add("on");document.body.style.overflow="hidden";
+if(DP)$("#dp").onclick=async()=>{DP.prompt();await DP.userChoice;DP=null;close()}};
 /* ---------- init ---------- */
 $$(".seg.who button").forEach(b=>b.onclick=()=>{S.who=b.dataset.v;save();render()});
 $$(".seg.age button").forEach(b=>b.onclick=()=>{S.age=b.dataset.v;save();render()});
